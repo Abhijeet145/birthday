@@ -1,0 +1,166 @@
+No teammates to show
+
+Create your first teammate
+Persistent agents that work for you.
+
+can you make a birthday site where they can add their pictures
+
+
+
+birthday
+HTML
+I made the birthday site as a single HTML file called birthday.html. Open it in any browser to use it. I haven't opened or tested it in a browser.
+
+What it does
+
+It shows a colorful "Happy Birthday!" page with confetti.
+
+You can type the birthday person's name, and the page shows a greeting with it.
+
+The "Add pictures" button lets you pick one or many photos. They appear as a scrapbook-style grid of tilted polaroids.
+
+Each photo has a caption box and a ✕ button to remove it.
+
+The "Celebrate!" button makes the confetti fall again.
+
+Limitations
+
+Photos and the name are saved only in that browser (using localStorage), so other people won't see them. Photos are shrunk to save space, and the browser may warn you if storage fills up.
+
+If you want guests to upload photos from their own phones to one shared gallery, the site needs a backend. Firebase, Supabase, or Cloudinary can handle that. Tell me which one you'd like and I'll build that version.
+
+I need to host it on github and can you make to save the pictures in the github so it opens wherever i want with the link
+
+
+
+index
+HTML
+I rebuilt the site as index.html. It saves photos in your GitHub repo, and anyone with the link sees the same gallery. I haven't run it or uploaded to a real repo yet.
+
+How it works
+
+The page lists the photos/ folder in your repo through GitHub's public API, so every visitor sees the same pictures.
+
+Only you can add photos from the page. Visitors can view photos and tap one to enlarge it. If I let any visitor save into your repo, I'd have to put your access token in the page, and anyone could copy it.
+
+Uploaded photos are resized to about 1400px, so they load quickly.
+
+Setup
+
+Create a public GitHub repo and upload index.html to it.
+
+In the repo, go to Settings → Pages. Under Source, choose "Deploy from a branch", then main and / (root).
+
+Your link will be https://USERNAME.github.io/REPO/. The page detects the username and repo from that address.
+
+Create a token under GitHub Settings → Developer settings → Fine-grained tokens. Limit it to this one repo and give it Contents: Read and write.
+
+Open your site and click "Add photos (owner)". Paste the token and choose your pictures. They upload straight into photos/, and the page redeploys within a minute or so.
+
+Notes
+
+You can also add photos without a token. Drag image files into a photos/ folder on GitHub's website and commit them. The site will show them.
+
+The token is saved only in your browser. Don't share it or put it inside the file.
+
+GitHub's API lets each visitor load the gallery about 60 times per hour. That's fine for a birthday page.
+
+To show a name in the greeting, set name in the CONFIG line near the top of the script. The page doesn't ask for a name anymore.
+
+Show me how to generate a GitHub fine-grained token
+Help me customize the greeting or colors on the site
+How do I drag image files into the photos folder
+Can visitors upload pictures without using my token
+Show me the full code for the index html file
+
+⠋
+⠙
+⠹
+⠸
+⠼
+⠴
+⠦
+⠧
+⠇
+⠏
+This question looks difficult
+Try a more powerful model to catch GitHub Pages pitfalls—image paths, uploads, and shareable links that work anywhere.
+
+
+
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(135deg,#ffd6e8,#d6e4ff,#fff3c4);min-height:100vh;color:#333;text-align:center;overflow-x:hidden}
+header{padding:40px 16px 10px}h1{font-size:clamp(2rem,7vw,4rem);margin:0;color:#e0307a}
+.card{background:#fff;max-width:900px;margin:20px auto;padding:20px;border-radius:20px;box-shadow:0 8px 30px #0002}
+input[type=text],input[type=password]{padding:10px;border:2px solid #ddd;border-radius:10px;font-size:1rem;width:min(320px,90%);margin:4px}
+button,label.btn{background:#e0307a;color:#fff;border:0;padding:12px 22px;border-radius:30px;font-size:1rem;cursor:pointer;display:inline-block;margin:6px}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px}
+.photo{background:#fff;padding:8px;border-radius:6px;box-shadow:0 4px 12px #0003;transform:rotate(var(--r))}
+.photo img{width:100%;height:170px;object-fit:cover;border-radius:3px;cursor:zoom-in}
+#admin{display:none;margin-top:14px;padding-top:14px;border-top:2px dashed #ddd}
+small{color:#777}#status{margin:8px;font-weight:600}
+.conf{position:fixed;top:-20px;font-size:24px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}
+#big img{max-width:95%;max-height:95%}
+</style></head><body>
+<header><h1>🎉 Happy Birthday! 🎂</h1><div id="name"></div></header>
+<div class="card">
+<button onclick="party()">🎈 Celebrate!</button>
+<button onclick="toggleAdmin()" style="background:#888">🔑 Add photos (owner)</button>
+<div id="admin">
+<small>Paste a GitHub token (fine-grained, this repo only, "Contents: read &amp; write"). It stays only in your browser.</small><br>
+<input type="password" id="token" placeholder="GitHub token">
+<input type="text" id="repo" placeholder="username/repository"><br>
+<label class="btn">📸 Choose &amp; upload pictures<input type="file" id="file" accept="image/*" multiple hidden></label>
+</div>
+<div id="status"></div>
+<div id="gallery"></div>
+</div>
+<div id="big" onclick="this.style.display='none'"><img></div>
+<script>
+const CONFIG={owner:"",repo:"",folder:"photos",branch:"main",name:""}; // optional: fill in if not auto-detected
+const $=id=>document.getElementById(id),st=m=>$('status').textContent=m;
+function detect(){
+ if(CONFIG.owner&&CONFIG.repo)return[CONFIG.owner,CONFIG.repo];
+ const h=location.hostname;
+ if(h.endsWith('.github.io')){return[h.split('.')[0],location.pathname.split('/')[1]||h]}
+ const s=localStorage.getItem('bdRepo');if(s)return s.split('/');return null}
+let target=detect();
+if(target)$('repo').value=target.join('/');$('token').value=localStorage.getItem('bdToken')||'';
+if(CONFIG.name)$('name').textContent='Wishing you the best day, '+CONFIG.name+'! 💖';
+function toggleAdmin(){const a=$('admin');a.style.display=a.style.display=='block'?'none':'block'}
+async function load(){
+ if(!target){st('Open the admin panel and enter username/repository.');return}
+ const [o,r]=target;st('Loading photos…');
+ try{
+  const res=await fetch(`https://api.github.com/repos/${o}/${r}/contents/${CONFIG.folder}?ref=${CONFIG.branch}&t=${Date.now()}`);
+  if(res.status==404){st('No photos yet.');$('gallery').innerHTML='';return}
+  const list=(await res.json()).filter(f=>/\.(jpe?g|png|gif|webp)$/i.test(f.name));
+  $('gallery').innerHTML='';
+  list.forEach((f,i)=>{const d=document.createElement('div');d.className='photo';d.style.setProperty('--r',((i*7)%7-3)+'deg');
+   d.innerHTML=`<img loading="lazy" src="${f.download_url}">`;d.querySelector('img').onclick=()=>{$('big').querySelector('img').src=f.download_url;$('big').style.display='flex'};$('gallery').appendChild(d)});
+  st(list.length?'':'No photos yet.');
+ }catch(e){st('Could not load photos: '+e.message)}}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82).split(',')[1])};im.src=r.result};r.readAsDataURL(file)})}
+$('file').onchange=async e=>{
+ const token=$('token').value.trim(),repo=$('repo').value.trim();
+ if(!token||!repo.includes('/')){st('Enter token and username/repository first.');return}
+ localStorage.setItem('bdToken',token);localStorage.setItem('bdRepo',repo);target=repo.split('/');
+ let n=0;
+ for(const f of e.target.files){
+  st(`Uploading ${++n} of ${e.target.files.length}…`);
+  const path=`${CONFIG.folder}/${Date.now()}-${n}.jpg`;
+  const res=await fetch(`https://api.github.com/repos/${target[0]}/${target[1]}/contents/${path}`,{method:'PUT',
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify({message:'Add birthday photo',content:await shrink(f),branch:CONFIG.branch})});
+  if(!res.ok){st('Upload failed: '+(await res.json()).message);return}
+ }
+ e.target.value='';party();await load();st('Uploaded! 🎉')};
+function party(){for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','🎈','✨','🎊','🎂'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*3)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
+load();
+</script></body></html>
