@@ -16,7 +16,7 @@ button{background:#e0307a;color:#fff;border:0;padding:12px 22px;border-radius:30
 #big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}
 #big img{max-width:95%;max-height:95%}
 </style></head><body>
-<header><h1>🎉 Happy Birthday Babhi to be! 🎂</h1><div id="name"></div></header>
+<header><h1>🎉 Happy Birthday Bhabhi to be! 🎂</h1><div id="name"></div></header>
 <div class="card">
 <button onclick="party()">🎈 Celebrate again!</button>
 <div id="status"></div>
@@ -25,6 +25,91 @@ button{background:#e0307a;color:#fff;border:0;padding:12px 22px;border-radius:30
 <div id="big" onclick="this.style.display='none'"><img></div>
 <script>
 const CONFIG={owner:"",repo:"",folder:"pics",branch:"main",name:""}; // name: birthday person's name
+const $=id=>document.getElementById(id);
+if(CONFIG.name)$('name').textContent='Wishing you the best day, '+CONFIG.name+'! 💖';
+function detect(){
+if(CONFIG.owner&&CONFIG.repo)return[CONFIG.owner,CONFIG.repo];
+const h=location.hostname;
+if(h.endsWith('.github.io'))return[h.split('.'),location.pathname.split('/')||h];
+return null}
+function party(){for(let i=0;i<60;i++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','🎈','✨','🎊','🎂','💖'][i%6];c.style.left=Math.random()100+'vw';c.style.animationDuration=(2+Math.random()3)+'s';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}}
+async function load(){
+const t=detect();if(!t){$('status').textContent='Set owner and repo in CONFIG.';return}
+try{
+const res=await fetch(https://api.github.com/repos/${t[0]}/${t[1]}/contents/${CONFIG.folder}?ref=${CONFIG.branch});
+if(!res.ok){$('status').textContent='Could not find the "'+CONFIG.folder+'" folder.';return}
+const list=(await res.json()).filter(f=>/.(jpe?g|png|jpeg|gif|webp)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+list.forEach((f,i)=>{const d=document.createElement('div');d.className='photo';d.style.setProperty('--r',((i7)%7-3)+'deg');d.style.animationDelay=(i0.12)+'s';
+d.innerHTML=<img loading="lazy" src="${f.download_url}">;
+d.querySelector('img').onclick=()=>{$('big').querySelector('img').src=f.download_url;$('big').style.display='flex'};$('gallery').appendChild(d)});
+}catch(e){$('status').textContent='Could not load photos.'}}
+party();setInterval(party,12000);load();
+</script></body></html>
+I need to set the pictures to be visible in full length
+
+
+
+index
+HTML
+I've updated index.html so each picture shows in full, with no cropping. I kept your "Happy Birthday Bhabhi to be!" title. I haven't tested it in a browser.
+
+What changed
+
+The fixed 190px height and the crop (object-fit:cover) are gone. Each photo now uses the full width of its frame at its natural height, so tall portraits show head to toe.
+
+The gallery is now a column layout, so photos of different sizes fit together without gaps.
+
+Tapping a photo still opens it enlarged.
+
+To publish, replace your old index.html with this one and run git add ., git commit -m "Show full pictures" and git push origin main. Then hard refresh the page after the deploy finishes.
+
+how do i make the photos automatically slide or fade
+how do i add background music to the page
+can we add some floating hearts or balloons
+how do i check if the deploy is finished
+what if the pictures don't load from pics folder
+
+⠋
+⠙
+⠹
+⠸
+⠼
+⠴
+⠦
+⠧
+⠇
+⠏
+
+
+
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(135deg,#ffd6e8,#d6e4ff,#fff3c4);min-height:100vh;color:#333;text-align:center;overflow-x:hidden}
+header{padding:40px 16px 10px}h1{font-size:clamp(2rem,7vw,4rem);margin:0;color:#e0307a;animation:pop 1s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+#name{font-size:1.4rem;margin-top:8px}
+.card{background:#fff9;max-width:1000px;margin:20px auto;padding:20px;border-radius:20px}
+button{background:#e0307a;color:#fff;border:0;padding:12px 22px;border-radius:30px;font-size:1rem;cursor:pointer}
+#gallery{column-width:220px;column-gap:16px;margin-top:20px}
+.photo{display:inline-block;width:100%;margin:0 0 16px;background:#fff;padding:8px;border-radius:6px;box-shadow:0 4px 12px #0003;transform:rotate(var(--r));animation:pop .6s ease-out both;break-inside:avoid}
+.photo img{display:block;width:100%;height:auto;border-radius:3px;cursor:zoom-in}
+.conf{position:fixed;top:-30px;font-size:26px;animation:fall linear forwards;pointer-events:none;z-index:5}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}
+#big img{max-width:95%;max-height:95%}
+</style></head><body>
+<header><h1>🎉 Happy Birthday Bhabhi to be! 🎂</h1><div id="name"></div></header>
+<div class="card">
+<button onclick="party()">🎈 Celebrate again!</button>
+<div id="status"></div>
+<div id="gallery"></div>
+</div>
+<div id="big" onclick="this.style.display='none'"><img></div>
+<script>
+const CONFIG={owner:"",repo:"",folder:"pics",branch:"main",name:""};
 const $=id=>document.getElementById(id);
 if(CONFIG.name)$('name').textContent='Wishing you the best day, '+CONFIG.name+'! 💖';
 function detect(){
@@ -38,7 +123,7 @@ async function load(){
  try{
   const res=await fetch(`https://api.github.com/repos/${t[0]}/${t[1]}/contents/${CONFIG.folder}?ref=${CONFIG.branch}`);
   if(!res.ok){$('status').textContent='Could not find the "'+CONFIG.folder+'" folder.';return}
-  const list=(await res.json()).filter(f=>/\.(jpe?g|png|jpeg|gif|webp)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const list=(await res.json()).filter(f=>/\.(jpe?g|png|gif|webp)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   list.forEach((f,i)=>{const d=document.createElement('div');d.className='photo';d.style.setProperty('--r',((i*7)%7-3)+'deg');d.style.animationDelay=(i*0.12)+'s';
    d.innerHTML=`<img loading="lazy" src="${f.download_url}">`;
    d.querySelector('img').onclick=()=>{$('big').querySelector('img').src=f.download_url;$('big').style.display='flex'};$('gallery').appendChild(d)});
